@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#155A64">
+<title>呼吸の仕組み｜Hacchi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #FAF8F4; --sand: #F0EBE0; --sand2: #E8E0D4;
+  --teal: #1E6F7A; --teal-d: #155A64; --teal-l: #D6EDEA;
+  --terra: #C4602A; --terra-l: #F5E8E0;
+  --ink: #1E1E1C; --ink2: #4A4A48; --ink3: #8A8A86;
+}
+body {
+  background: #EEEBE4;
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px;
+  font-family: 'Noto Serif JP', serif;
+  min-height: 100vh;
+}
+.phone {
+  width: 100%;
+  max-width: 360px;
+  background: var(--cream);
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(30,30,28,.18);
+}
+
+/* ステータスバー */
+.status {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 24px 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+/* ヘッダー */
+.art-header {
+  background: var(--teal-d);
+  padding: 12px 20px 18px;
+}
+.art-back {
+  font-size: 12px;
+  color: #A8D8DE;
+  margin-bottom: 10px;
+  cursor: pointer;
+  display: inline-block;
+}
+.art-eyebrow {
+  font-size: 10px;
+  color: #A8D8DE;
+  letter-spacing: .1em;
+  margin-bottom: 5px;
+}
+.art-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: #FAF8F4;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.art-sub {
+  font-size: 11px;
+  color: #6BBDB4;
+  line-height: 1.6;
+}
+
+/* コンテンツ */
+.content {
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ボタン */
+.btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 12px;
+  width: 100%;
+}
+.bb {
+  flex: 1;
+  padding: 11px 0;
+  border-radius: 28px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'Noto Serif JP', serif;
+  transition: all 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bb:active { transform: scale(0.96); }
+#bi { background: #D85A30; color: white; }
+#bo { background: var(--sand2); color: var(--ink3); }
+
+/* ステータステキスト */
+#st {
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.4s;
+  background: #FAECE7;
+  color: #993C1D;
+  width: 100%;
+  line-height: 1.6;
+}
+
+svg { width: 100%; }
+#lung-r, #lung-l {
+  transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  transform-origin: 112px 155px;
+}
+#lung-l { transform-origin: 248px 155px; }
+#diaphragm-g, #organs-g {
+  transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* インフォカード */
+.cards {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  width: 100%;
+}
+.card {
+  flex: 1;
+  min-width: 60px;
+  text-align: center;
+  border-radius: 10px;
+  padding: 9px 4px;
+  transition: background 0.4s;
+  background: #FAECE7;
+}
+.card-icon { font-size: 18px; font-weight: 500; color: #712B13; }
+.card-title { font-size: 10px; font-weight: 500; margin-top: 3px; color: #712B13; }
+.card-sub { font-size: 9px; margin-top: 2px; color: #993C1D; }
+
+/* ボトムナビ */
+.nav {
+  margin-top: 4px;
+  background: var(--sand);
+  border-top: 0.5px solid var(--sand2);
+  padding: 12px 0 20px;
+  display: flex;
+  justify-content: space-around;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+.nav-icon { font-size: 20px; opacity: .4; }
+.nav-icon.active { opacity: 1; }
+.nav-lbl { font-size: 9px; color: var(--ink3); }
+.nav-lbl.active { color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ステータスバー -->
+  <div class="status">
+    <span id="clock">9:41</span>
+    <span>◼◼◼</span>
+  </div>
+
+  <!-- ヘッダー -->
+  <div class="art-header">
+    <div class="art-back" onclick="window.location.href='library.html'">← ライブラリへ</div>
+    <div class="art-eyebrow">W2｜BREATHING DIAGRAM</div>
+    <div class="art-title">呼吸の仕組みを見てみよう</div>
+    <div class="art-sub">ボタンを押すと体の中の動きがわかります</div>
+  </div>
+
+  <!-- コンテンツ -->
+  <div class="content">
+
+    <div class="btns">
+      <button class="bb" id="bi" onclick="sb('in')">吸うとき</button>
+      <button class="bb" id="bo" onclick="sb('out')">吐くとき</button>
+    </div>
+
+    <div id="st">横隔膜が下がる → 肺が広がる → 内臓が押される → お腹が膨らむ</div>
+
+    <svg viewBox="0 0 360 460">
+      <defs>
+        <marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/>
+        </marker>
+        <marker id="mc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+        </marker>
+      </defs>
+
+      <!-- Head -->
+      <ellipse cx="180" cy="22" rx="20" ry="22" fill="#F1EFE8" stroke="#C8C7BE" stroke-width="1"/>
+      <rect x="172" y="42" width="16" height="18" fill="#F1EFE8" stroke="#C8C7BE" stroke-width="0.5"/>
+      <!-- Shoulders -->
+      <path d="M44,68 Q180,55 316,68" fill="none" stroke="#C8C7BE" stroke-width="1"/>
+      <!-- Trachea -->
+      <line x1="180" y1="58" x2="180" y2="108" stroke="#C8C7BE" stroke-width="2" stroke-dasharray="3 2"/>
+      <path d="M180,108 Q152,120 130,136" fill="none" stroke="#C8C7BE" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <path d="M180,108 Q208,120 230,136" fill="none" stroke="#C8C7BE" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <text x="188" y="78" font-size="9" fill="#888780" font-family="sans-serif">気管</text>
+      <!-- Ribcage -->
+      <path d="M66,65 Q60,66 58,242 Q58,260 180,268 Q302,260 302,242 Q300,66 294,65" fill="none" stroke="#D8D7CF" stroke-width="1" stroke-dasharray="5 3"/>
+
+      <!-- 右肺 -->
+      <ellipse id="lung-r" cx="112" cy="155" rx="48" ry="80" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.5"/>
+      <!-- 左肺 -->
+      <ellipse id="lung-l" cx="248" cy="155" rx="48" ry="80" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.5"/>
+
+      <!-- Heart -->
+      <ellipse cx="196" cy="170" rx="22" ry="27" fill="#FAECE7" stroke="#D85A30" stroke-width="1.2"/>
+      <text x="196" y="174" text-anchor="middle" font-size="9" fill="#993C1D" font-family="sans-serif" font-weight="500">心臓</text>
+
+      <!-- Diaphragm group -->
+      <g id="diaphragm-g">
+        <path d="M62,238 Q112,222 180,218 Q248,222 298,238" fill="#C0DD97" fill-opacity="0.4" stroke="#3B6D11" stroke-width="4" stroke-linecap="round"/>
+      </g>
+
+      <!-- Abdomen -->
+      <path d="M62,238 Q58,368 74,384 Q180,400 286,384 Q302,368 298,238 Q248,256 180,260 Q112,256 62,238 Z" fill="#FAECE7" stroke="#F0997B" stroke-width="1" opacity="0.72"/>
+
+      <!-- Organs group -->
+      <g id="organs-g">
+        <ellipse cx="116" cy="294" rx="53" ry="35" fill="#F5C4B3" stroke="#D85A30" stroke-width="1" opacity="0.88"/>
+        <text x="116" y="297" text-anchor="middle" font-size="9" fill="#712B13" font-family="sans-serif">肝臓</text>
+        <ellipse cx="242" cy="285" rx="40" ry="27" fill="#FAC775" stroke="#BA7517" stroke-width="1" opacity="0.85"/>
+        <text x="242" y="288" text-anchor="middle" font-size="9" fill="#412402" font-family="sans-serif">胃</text>
+        <ellipse cx="180" cy="352" rx="86" ry="27" fill="#F9CB42" stroke="#854F0B" stroke-width="0.8" opacity="0.55"/>
+        <text x="180" y="356" text-anchor="middle" font-size="8" fill="#412402" font-family="sans-serif">腸</text>
+      </g>
+
+      <!-- Labels left -->
+      <text x="50" y="134" text-anchor="end" font-size="10" font-weight="500" fill="#085041" font-family="sans-serif">右肺</text>
+      <line x1="52" y1="132" x2="66" y2="136" stroke="#1D9E75" stroke-width="0.8"/>
+      <text x="50" y="238" text-anchor="end" font-size="10" font-weight="500" fill="#27500A" font-family="sans-serif">横隔膜</text>
+      <line x1="52" y1="236" x2="63" y2="234" stroke="#3B6D11" stroke-width="0.8"/>
+      <!-- Labels right -->
+      <text x="310" y="134" text-anchor="start" font-size="10" font-weight="500" fill="#085041" font-family="sans-serif">左肺</text>
+      <line x1="308" y1="132" x2="294" y2="136" stroke="#1D9E75" stroke-width="0.8"/>
+
+      <!-- Dynamic elements -->
+      <line id="air-line" x1="180" y1="12" x2="180" y2="30" stroke="#D85A30" stroke-width="2.5" marker-end="url(#mc)"/>
+      <text id="air-text" x="196" y="24" font-size="9" fill="#D85A30" font-family="sans-serif">空気が入る</text>
+      <line id="arr-d" x1="180" y1="222" x2="180" y2="244" stroke="#D85A30" stroke-width="2.5" marker-end="url(#mc)"/>
+      <text id="ann-d" x="195" y="250" font-size="9" fill="#993C1D" font-family="sans-serif">下がる</text>
+      <line id="ba-l" x1="56" y1="318" x2="36" y2="318" stroke="#D85A30" stroke-width="2" marker-end="url(#mc)"/>
+      <line id="ba-r" x1="304" y1="318" x2="324" y2="318" stroke="#D85A30" stroke-width="2" marker-end="url(#mc)"/>
+    </svg>
+
+    <div class="cards">
+      <div class="card" id="c1">
+        <div class="card-icon" id="c1i">↓</div>
+        <div class="card-title" id="c1t">横隔膜</div>
+        <div class="card-sub" id="c1s">下がる</div>
+      </div>
+      <div class="card" id="c2">
+        <div class="card-icon" id="c2i">↕</div>
+        <div class="card-title">肺</div>
+        <div class="card-sub" id="c2s">広がる</div>
+      </div>
+      <div class="card" id="c3">
+        <div class="card-icon" id="c3i">↓</div>
+        <div class="card-title">内臓</div>
+        <div class="card-sub" id="c3s">押し下げられる</div>
+      </div>
+      <div class="card" id="c4">
+        <div class="card-icon" id="c4i">→</div>
+        <div class="card-title">お腹</div>
+        <div class="card-sub" id="c4s">膨らむ</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ボトムナビ -->
+  <div class="nav">
+    <div class="nav-item" onclick="window.location.href='home.html'">
+      <div class="nav-icon">🏠</div><div class="nav-lbl">ホーム</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon active">🫁</div><div class="nav-lbl active">練習</div>
+    </div>
+    <div class="nav-item" onclick="window.location.href='dashboard.html'">
+      <div class="nav-icon">📈</div><div class="nav-lbl">記録</div>
+    </div>
+    <div class="nav-item" onclick="window.location.href='settings.html'">
+      <div class="nav-icon">⚙️</div><div class="nav-lbl">設定</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  function tick(){
+    var n=new Date(),h=n.getHours(),m=n.getMinutes();
+    document.getElementById('clock').textContent=h+':'+(m<10?'0':'')+m;
+  }
+  tick();
+  setInterval(tick,10000);
+})();
+
+function sb(p){
+  const isIn=p==='in';
+  const tg='#1D9E75',cr='#D85A30',tgd='#085041',crd='#712B13',tgm='#0F6E56',crm='#993C1D';
+  const tgbg='#E1F5EE',crbg='#FAECE7';
+
+  const ac=isIn?cr:tg, acd=isIn?crd:tgd, acm=isIn?crm:tgm, acbg=isIn?crbg:tgbg;
+  const acMk=isIn?'url(#mc)':'url(#mg)';
+
+  document.getElementById('bi').style.background=isIn?ac:'#E8E0D4';
+  document.getElementById('bi').style.color=isIn?'white':'#8A8A86';
+  document.getElementById('bo').style.background=!isIn?ac:'#E8E0D4';
+  document.getElementById('bo').style.color=!isIn?'white':'#8A8A86';
+
+  const st=document.getElementById('st');
+  st.style.background=acbg;
+  st.style.color=acm;
+  st.textContent=isIn?'横隔膜が下がる → 肺が広がる → 内臓が押される → お腹が膨らむ':'横隔膜が上がる → 肺が縮む → 内臓が戻る → お腹がへこむ';
+
+  document.getElementById('lung-r').style.transform=isIn?'scaleY(1.12)':'scaleY(0.87)';
+  document.getElementById('lung-l').style.transform=isIn?'scaleY(1.12)':'scaleY(0.87)';
+  document.getElementById('diaphragm-g').style.transform=isIn?'translateY(13px)':'translateY(-13px)';
+  document.getElementById('organs-g').style.transform=isIn?'translateY(13px)':'translateY(0px)';
+
+  const al=document.getElementById('air-line'),at=document.getElementById('air-text');
+  al.setAttribute('y1',isIn?'12':'30');al.setAttribute('y2',isIn?'30':'12');
+  al.setAttribute('stroke',ac);al.setAttribute('marker-end',acMk);
+  at.setAttribute('fill',ac);at.textContent=isIn?'空気が入る':'空気が出る';
+
+  const ad=document.getElementById('arr-d'),an=document.getElementById('ann-d');
+  if(isIn){
+    ad.setAttribute('y1','234');ad.setAttribute('y2','256');ad.setAttribute('stroke',ac);ad.setAttribute('marker-end',acMk);
+    an.setAttribute('x','195');an.setAttribute('y','262');an.setAttribute('fill',acm);an.textContent='下がる';
+  } else {
+    ad.setAttribute('y1','204');ad.setAttribute('y2','182');ad.setAttribute('stroke',ac);ad.setAttribute('marker-end',acMk);
+    an.setAttribute('x','225');an.setAttribute('y','190');an.setAttribute('fill',acm);an.textContent='上がる';
+  }
+
+  const bl=document.getElementById('ba-l'),br=document.getElementById('ba-r');
+  if(isIn){
+    bl.setAttribute('x1','56');bl.setAttribute('x2','36');bl.setAttribute('stroke',ac);bl.setAttribute('marker-end',acMk);
+    br.setAttribute('x1','304');br.setAttribute('x2','324');br.setAttribute('stroke',ac);br.setAttribute('marker-end',acMk);
+  } else {
+    bl.setAttribute('x1','36');bl.setAttribute('x2','56');bl.setAttribute('stroke',ac);bl.setAttribute('marker-end',acMk);
+    br.setAttribute('x1','324');br.setAttribute('x2','304');br.setAttribute('stroke',ac);br.setAttribute('marker-end',acMk);
+  }
+
+  ['c1','c2','c3','c4'].forEach(function(id){document.getElementById(id).style.background=acbg;});
+  document.getElementById('c1i').textContent=isIn?'↓':'↑';document.getElementById('c1i').style.color=acd;
+  document.getElementById('c1t').style.color=acd;
+  document.getElementById('c1s').textContent=isIn?'下がる':'上がる';document.getElementById('c1s').style.color=acm;
+  document.getElementById('c2i').textContent=isIn?'↕':'↔';document.getElementById('c2i').style.color=acd;
+  document.getElementById('c2s').textContent=isIn?'広がる':'縮む';document.getElementById('c2s').style.color=acm;
+  document.getElementById('c3i').textContent=isIn?'↓':'↑';document.getElementById('c3i').style.color=acd;
+  document.getElementById('c3s').textContent=isIn?'押し下げられる':'元に戻る';document.getElementById('c3s').style.color=acm;
+  document.getElementById('c4i').textContent=isIn?'→':'←';document.getElementById('c4i').style.color=acd;
+  document.getElementById('c4s').textContent=isIn?'膨らむ':'へこむ';document.getElementById('c4s').style.color=acm;
+}
+sb('in');
+</script>
+</body>
+</html>
